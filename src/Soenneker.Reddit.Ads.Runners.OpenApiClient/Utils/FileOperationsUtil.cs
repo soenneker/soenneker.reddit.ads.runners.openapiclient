@@ -159,10 +159,12 @@ public sealed class FileOperationsUtil : IFileOperationsUtil
         // Kiota 1.35 omits this factory when the model is both a property type and a base class.
         const string model = "ComponentsSchemaPostCreativeAssetsImageCreativeAsset";
         string modelPath = Path.Combine(sourceDirectory, "Models", model + ".cs");
-        if (!(await _fileUtil.Exists(modelPath)) || (await _fileUtil.Read(modelPath, cancellationToken: cancellationToken))
-            .Contains("static " + model + " CreateFromDiscriminatorValue", StringComparison.Ordinal) ||
-            (await _fileUtil.Read(modelPath, cancellationToken: cancellationToken))
-            .Contains("static global::Soenneker.Reddit.Ads.OpenApiClient.Models." + model + " CreateFromDiscriminatorValue", StringComparison.Ordinal))
+        if (!await _fileUtil.Exists(modelPath))
+            return;
+
+        string modelSource = await _fileUtil.Read(modelPath, cancellationToken: cancellationToken);
+        if (modelSource.Contains("static " + model + " CreateFromDiscriminatorValue", StringComparison.Ordinal) ||
+            modelSource.Contains("static global::Soenneker.Reddit.Ads.OpenApiClient.Models." + model + " CreateFromDiscriminatorValue", StringComparison.Ordinal))
             return;
 
         const string factory = """
